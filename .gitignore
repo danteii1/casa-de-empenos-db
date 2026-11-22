@@ -1,0 +1,4 @@
+# Contraseñas y datos locales: nunca se suben
+.local/
+liquibase.properties
+*.log

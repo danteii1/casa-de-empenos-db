@@ -1,0 +1,10 @@
+# Archivo maestro: primero la estructura (ddl/), después los datos (dml/).
+# Los scripts de cada carpeta se ejecutan en orden alfabético (por eso van numerados).
+databaseChangeLog:
+  - includeAll:
+      path: ddl/
+      relativeToChangelogFile: true
+  - includeAll:
+      path: dml/
+      relativeToChangelogFile: true
+      errorIfMissingOrEmpty: false

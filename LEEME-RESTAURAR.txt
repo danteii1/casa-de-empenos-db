@@ -1,0 +1,38 @@
+CÓMO RECUPERAR EL SISTEMA DE CASA DE EMPEÑO DESDE UN RESPALDO
+================================================================
+Guarde este texto junto a las copias. No contiene ninguna clave.
+
+QUÉ HAY EN CADA ARCHIVO «respaldo-empeno-AAAA-MM-DD_HHMM.7z»
+  - base\empeno.dump        toda la base de datos: clientes, préstamos, pagos, gastos, capital, usuarios y licencia.
+  - storage\fotos           las fotos de las prendas.
+  - storage\gastos          los comprobantes de gastos.
+  - storage\logo            el logo del negocio.
+  - guia\                   esta guía y el programa que crea los usuarios de la base.
+
+El archivo está CIFRADO. Para abrirlo necesita la FRASE SECRETA que se le entregó al activar los respaldos (guardada en papel
+o en su celular). Sin esa frase nadie puede abrirlo, ni siquiera el programador: no hay forma de recuperarla.
+
+QUÉ NECESITA EN EL COMPUTADOR NUEVO
+  1. 7-Zip (gratis, https://www.7-zip.org), PostgreSQL 17, Node.js 22 o superior.
+  2. La carpeta del sistema (el proyecto). Si no la tiene, se reconstruye con el archivo docs\SISTEMA.md.
+
+PASOS
+  1. Abra el .7z con 7-Zip (clic derecho > 7-Zip > Extraer) y escriba la frase secreta.
+  2. Cree los usuarios y la base vacía en PostgreSQL. Invente TRES claves nuevas y anótelas (NUEVA1, NUEVA2, NUEVA3):
+       psql -h localhost -U postgres -v base=empeno -v clave_owner=NUEVA1 -v clave_app=NUEVA2 -v clave_backup=NUEVA3 -f guia\01-roles-y-bases.sql
+  3. Restaure la base:
+       pg_restore -h localhost -U postgres -d empeno --no-owner --role=empeno_owner base\empeno.dump
+  4. Deje los permisos como estaban (la licencia es de solo lectura para la aplicación):
+       psql -h localhost -U postgres -d empeno -f guia\02-permisos-despues-de-restaurar.sql
+  5. Copie las carpetas storage\fotos, storage\gastos y storage\logo dentro de la carpeta «storage» del proyecto.
+  6. En el archivo .env del proyecto escriba:
+       DATABASE_URL="postgresql://empeno_app:NUEVA2@localhost:5432/empeno?schema=public"
+       SESSION_SECRET="(cualquier texto largo y al azar, de 48 caracteres o más)"
+       COOKIE_SECURE="false"
+  7. En la carpeta del proyecto: npm install, luego npm run build, luego npm start.
+  8. Abra http://localhost:3000 y entre con su usuario y contraseña de siempre. Los usuarios, los préstamos y la licencia
+     vienen dentro de la copia.
+
+DESPUÉS DE RECUPERAR
+  - Vuelva a activar los respaldos automáticos (programar-respaldo.ps1 del repositorio casa-empeno-db) y verifique que haya una copia nueva.
+  - Si perdió la frase secreta, las copias cifradas NO se pueden abrir: pida ayuda antes de borrar nada.
