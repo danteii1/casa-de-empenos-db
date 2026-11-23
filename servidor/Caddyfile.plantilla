@@ -1,0 +1,14 @@
+{{DOMINIO}} {
+	encode zstd gzip
+	request_body {
+		max_size 50MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3000 {
+		# Next arma las redirecciones con su dirección interna (localhost:3000); aquí se corrigen a la dirección pública.
+		header_down Location "^https?://(localhost|127\.0\.0\.1):3000" "https://{http.request.host}"
+	}
+}

@@ -1,0 +1,23 @@
+[Unit]
+Description=Casa de Empeño (aplicación web)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=empeno
+Group=empeno
+WorkingDirectory=/opt/casa-empeno/app
+Environment=NODE_ENV=production
+Environment=HOME=/opt/casa-empeno
+EnvironmentFile=/opt/casa-empeno/app/.env
+# Solo escucha en la propia máquina: Caddy es quien recibe el tráfico de internet (con https).
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

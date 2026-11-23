@@ -34,7 +34,7 @@ $env:PGPASSWORD = (Get-Content ".local\clave-owner.txt" -Raw).Trim()
 $env:PGCLIENTENCODING = "UTF8"
 try {
   if ($cambios.Count -gt 0) {
-    $sql = "UPDATE licencia SET " + ($cambios -join ", ") + ", actualizado_en = (now() AT TIME ZONE 'UTC') WHERE id = 1;"
+    $sql = "UPDATE licencia SET " + ($cambios -join ", ") + " WHERE id = 1;"
     & $Psql -h localhost -U empeno_owner -d $Base -v ON_ERROR_STOP=1 -q -c $sql
     if ($LASTEXITCODE -ne 0) { throw "No se pudo actualizar la licencia." }
     Write-Host "Licencia actualizada." -ForegroundColor Green
