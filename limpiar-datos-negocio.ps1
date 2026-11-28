@@ -78,7 +78,11 @@ Contar
 
 # Archivos de fotos y comprobantes de esos registros
 $n = 0
-foreach ($f in $fotos) { $r = Join-Path $ProyectoApp "storage\fotos\$f"; if (Test-Path $r) { Remove-Item $r -Force; $n++ } }
+foreach ($f in $fotos) {
+  $r = Join-Path $ProyectoApp "storage\fotos\$f"; if (Test-Path $r) { Remove-Item $r -Force; $n++ }
+  # Miniatura de la foto (se crea sola al mostrarla en las listas); no se cuenta aparte
+  $m = Join-Path $ProyectoApp ("storage\fotos\mini\" + [IO.Path]::GetFileNameWithoutExtension($f) + ".jpg"); if (Test-Path $m) { Remove-Item $m -Force }
+}
 foreach ($f in $gastos) { $r = Join-Path $ProyectoApp "storage\gastos\$f"; if (Test-Path $r) { Remove-Item $r -Force; $n++ } }
 Write-Host "Archivos de fotos y comprobantes borrados: $n"
 Write-Host "Listo. Los usuarios, Ajustes, logo y licencia no se tocaron."
