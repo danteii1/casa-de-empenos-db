@@ -49,10 +49,11 @@ $gastos = @(Sql "SELECT archivo FROM gasto WHERE archivo IS NOT NULL") | Where-O
 
 $borrado = @"
 BEGIN;
-DELETE FROM pago;
+-- D-56: la prenda apunta al pago con que se retiró (pago_retiro_id), así que se borra antes que los pagos.
 DELETE FROM venta;
 DELETE FROM foto_prenda;
 DELETE FROM prenda;
+DELETE FROM pago;
 DELETE FROM prestamo;
 DELETE FROM gasto;
 DELETE FROM comprobante;
